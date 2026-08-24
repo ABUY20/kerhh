@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Informatika VII</title>
+<style>
+body{font-family:Arial;background:linear-gradient(160deg,#006eff,#00d4ff);margin:0;padding:20px}
+.card{background:white;padding:25px;border-radius:25px;max-width:550px;margin:auto;box-shadow:0 10px 30px #0003}
+input,button{width:100%;padding:15px;margin:10px 0;border-radius:15px;font-size:16px}
+input{border:2px solid #ddd}
+button{background:#006eff;color:white;border:0;font-weight:bold}
+.option{background:#eef6ff;padding:15px;border-radius:15px;margin:10px 0}
+.selected{background:#006eff;color:white}
+.hidden{display:none}
+.timer{text-align:center;font-size:35px;color:#ff5722;font-weight:bold}
+.score{text-align:center;font-size:45px;color:#006eff}
+</style>
+</head>
+<body>
+
+<div class="card" id="start">
+<h1>🎯 Quiz Informatika VII</h1>
+<input id="nama" placeholder="Nama siswa">
+<input id="kelas" placeholder="Kelas (contoh 7A)">
+<button onclick="mulai()">🚀 Mulai Quiz</button>
+</div>
+
+<div class="card hidden" id="quiz">
+<h3 id="nomor"></h3>
+<div class="timer">⏳ <span id="waktu">25</span></div>
+<h2 id="soal"></h2>
+<div id="pilihan"></div>
+<button onclick="next()">Selanjutnya ➡</button>
+</div>
+
+<div class="card hidden" id="hasil">
+<h2>🎉 Quiz Selesai</h2>
+<p id="namaHasil"></p>
+<div class="score" id="nilai"></div>
+<p id="detail"></p>
+</div>
+
+<script>
+
+let bankSoal=[
+["Apa yang dimaksud algoritma?",["Langkah penyelesaian masalah","Aplikasi","Hardware","Internet"],0],
+["Dekomposisi adalah?",["Membagi masalah besar menjadi kecil","Menghapus data","Membuat virus","Membeli komputer"],0],
+["Hardware adalah?",["Perangkat keras komputer","Program","Data","Internet"],0],
+["Data yang sudah diolah menjadi?",["Informasi","Keyboard","Internet","Password"],0],
+["Abstraksi adalah?",["Mengambil informasi penting","Menghapus program","Membuat akun","Mengganti komputer"],0],
+["Internet merupakan?",["Jaringan komputer global","Software","CPU","Keyboard"],0],
+["Brainware adalah?",["Manusia pengguna komputer","Monitor","Mouse","RAM"],0],
+["Contoh software adalah?",["Microsoft Word","Keyboard","Monitor","Printer"],0],
+["Literasi digital membantu?",["Menggunakan teknologi secara bijak","Merusak komputer","Menghapus internet","Membuat virus"],0],
+["Password aman menggunakan?",["Huruf angka simbol","Nama sendiri","Tanggal lahir","Kata pendek"],0],
+["Jaringan komputer berfungsi?",["Berbagi data antar perangkat","Mematikan listrik","Menghapus file"],0],
+["Pengenalan pola bertujuan?",["Menemukan kesamaan masalah","Mengganti hardware"],0],
+["Spreadsheet digunakan untuk?",["Mengolah data","Memutar musik"],0],
+["Scratch digunakan untuk belajar?",["Pemrograman visual","Jaringan"],0],
+["CPU merupakan?",["Otak komputer","Aplikasi"],0]
+];
+
+let soal=[],index=0,benar=0,jawaban=null,timer,nama="",kelas="";
+
+function mulai(){
+nama=document.getElementById("nama").value;
+kelas=document.getElementById("kelas").value;
+
+if(!nama || !kelas){
+alert("Isi nama dan kelas");
+return;
+}
+
+soal=[...bankSoal].sort(()=>Math.random()-0.5);
+
+document.getElementById("start").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+
+tampil();
+}
+
+function tampil(){
+
+jawaban=null;
+
+document.getElementById("nomor").innerHTML="Soal "+(index+1)+" / 15";
+document.getElementById("soal").innerHTML=soal[index][0];
+
+let h="";
+soal[index][1].forEach((x,i)=>{
+h+=`<div class="option" onclick="pilih(${i},this)">${x}</div>`;
+});
+
+document.getElementById("pilihan").innerHTML=h;
+
+let detik=25;
+document.getElementById("waktu").innerHTML=detik;
+
+clearInterval(timer);
+
+timer=setInterval(()=>{
+detik--;
+document.getElementById("waktu").innerHTML=detik;
+
+if(detik<=0){
+next();
+}
+
+},1000);
+
+}
+
+function pilih(i,e){
+jawaban=i;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+e.classList.add("selected");
+}
+
+function next(){
+
+clearInterval(timer);
+
+if(jawaban==soal[index][2]){
+benar++;
+}
+
+index++;
+
+if(index>=15){
+selesai();
+}else{
+tampil();
+}
+
+}
+
+function selesai(){
+
+let nilai=Math.round((benar/15)*100);
+
+document.getElementById("quiz").classList.add("hidden");
+document.getElementById("hasil").classList.remove("hidden");
+
+document.getElementById("namaHasil").innerHTML=
+nama+" - Kelas "+kelas;
+
+document.getElementById("nilai").innerHTML=nilai;
+
+document.getElementById("detail").innerHTML=
+"Benar "+benar+" dari 15 soal";
+
+kirimData(nilai);
+
+}
+
+
+function kirimData(nilai){
+
+fetch("https://script.google.com/macros/s/AKfycbwCPaEt-P92Ljhg-So5sQLm5sNe26i5rOo5iPViHndV4P63TMtkpnYXrmiUpn42F3PqAQ/exec",
+{
+method:"POST",
+mode:"no-cors",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+nama:nama,
+kelas:kelas,
+score:nilai,
+benar:benar,
+salah:15-benar
+})
+});
+
+}
+
+</script>
+</body>
+</html>
